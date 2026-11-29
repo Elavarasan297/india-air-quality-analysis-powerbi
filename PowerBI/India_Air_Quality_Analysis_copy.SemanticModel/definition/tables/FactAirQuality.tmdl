@@ -1,0 +1,685 @@
+table FactAirQuality
+	lineageTag: e083856f-0b45-40d1-8caa-9713c4c1200d
+
+	measure 'Total Records' =
+			
+			COUNTROWS(FactAirQuality)
+		formatString: 0
+		lineageTag: 9fce51b2-aea1-4fdb-8de5-c001064c080d
+
+		changedProperty = IsHidden
+
+	measure 'Total Cities' =
+			
+			DISTINCTCOUNT(FactAirQuality[City])
+		formatString: 0
+		lineageTag: 9c102c71-522a-4dbe-ba1f-918ed2bdc98b
+
+	measure 'AQI Measurements' =
+			
+			COUNT(FactAirQuality[AQI])
+		formatString: 0
+		lineageTag: 8f70f091-9be9-418a-9822-a4881cb86951
+
+	measure 'Average AQI' =
+			
+			AVERAGE(FactAirQuality[AQI])
+		lineageTag: 28c90579-e44c-4a79-8904-090613ca015f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average PM10' =
+			
+			AVERAGE(FactAirQuality[PM10])
+		lineageTag: 9782b37e-666d-437b-aa28-cd9f602eea59
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average PM2.5' =
+			
+			AVERAGE(FactAirQuality[PM2.5])
+		lineageTag: dea4fc12-94d2-4412-adb8-9bb074077903
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Maximum AQI' =
+			
+			MAX(FactAirQuality[AQI])
+		lineageTag: 5ccd911e-7bae-4326-9582-6d304574c2bb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Minimum AQI' =
+			
+			MIN(FactAirQuality[AQI])
+		lineageTag: 292594dd-3455-4370-aa44-6fbb6688fd2d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Severe AQI Records' =
+			
+			CALCULATE(
+			    COUNTROWS(FactAirQuality),
+			    FactAirQuality[AQI_Bucket] = "Severe"
+			)
+		formatString: 0
+		lineageTag: c00b090c-5ecf-4608-b1e5-581cc807523e
+
+	measure 'Severe AQI Percentage' =
+			
+			DIVIDE(
+			    [Severe AQI Records],
+			    [AQI Measurements],
+			    0
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 02c7b7a6-416d-4947-9e4d-567e05edfdff
+
+	measure 'City AQI Rank' =
+			
+			RANKX(
+			    ALL(DimCity[City]),
+			    [Average AQI],
+			    ,
+			    DESC,
+			    DENSE
+			)
+		formatString: 0
+		lineageTag: de5033ba-5f0c-4c3a-805b-69b2e041906c
+
+	measure 'Overall Average AQI' =
+			
+			CALCULATE(
+			    [Average AQI],
+			    REMOVEFILTERS(DimCity[City])
+			)
+		lineageTag: fa31a4b3-2a4b-4f33-bc67-7142cd43db31
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Previous Year Average AQI' =
+			
+			CALCULATE(
+			    [Average AQI],
+			    SAMEPERIODLASTYEAR(DimDate[Date])
+			)
+		lineageTag: 112bff58-9747-42b8-926b-eab73e80b8de
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AQI YoY Change' =
+			
+			VAR PreviousAQI = [Previous Year Average AQI]
+			
+			RETURN
+			IF(
+			    ISBLANK(PreviousAQI),
+			    BLANK(),
+			    [Average AQI] - PreviousAQI
+			)
+		lineageTag: c6387d8c-962d-4ca7-af7f-623097c514c9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AQI YoY Change %' =
+			
+			VAR PreviousAQI = [Previous Year Average AQI]
+			
+			RETURN
+			IF(
+			    ISBLANK(PreviousAQI),
+			    BLANK(),
+			    DIVIDE(
+			        [AQI YoY Change],
+			        PreviousAQI
+			    )
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 6cc278c9-0ec1-4dca-be29-7e45facdadbd
+
+	measure 'Average AQI Category' =
+			
+			VAR AQIValue = [Average AQI]
+			
+			RETURN
+			SWITCH(
+			    TRUE(),
+			
+			    ISBLANK(AQIValue), BLANK(),
+			
+			    AQIValue <= 50, "Good",
+			
+			    AQIValue <= 100, "Satisfactory",
+			
+			    AQIValue <= 200, "Moderate",
+			
+			    AQIValue <= 300, "Poor",
+			
+			    AQIValue <= 400, "Very Poor",
+			
+			    AQIValue <= 500, "Severe",
+			
+			    "Above 500 - Investigate"
+			)
+		lineageTag: d2fbe415-0cb5-4e10-a948-1994dc4f563c
+
+	measure 'City AQI Rank Lowest' =
+			
+			RANKX(
+			    ALL(DimCity[City]),
+			    [Average AQI],
+			    ,
+			    ASC,
+			    DENSE
+			)
+		formatString: 0
+		lineageTag: db3d9d8c-0657-4623-bafd-a059e43cc802
+
+	measure 'Average NO' =
+			
+			AVERAGE(FactAirQuality[NO])
+		lineageTag: 381dde1c-4a58-4c8e-867e-a8a9b31df888
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average NO2' =
+			
+			AVERAGE(FactAirQuality[NO2])
+		lineageTag: 340818e7-5f64-4114-8bf1-3e54cbff7305
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average NOx' =
+			
+			AVERAGE(FactAirQuality[NOx])
+		lineageTag: 13cd292e-8d53-42a7-bba3-7ed123f35e44
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average NH3' =
+			
+			AVERAGE(FactAirQuality[NH3])
+		lineageTag: 085a253e-88f5-4d5f-85f3-c19955d1697f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average CO' =
+			
+			AVERAGE(FactAirQuality[CO])
+		lineageTag: 9ae9ea86-1958-4d17-a370-1fd28ec79d17
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average SO2' =
+			
+			AVERAGE(FactAirQuality[SO2])
+		lineageTag: bcb3e006-da66-42ed-ad3b-efb729e9f00b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average O3' =
+			
+			AVERAGE(FactAirQuality[O3])
+		lineageTag: dbd0f103-680a-474f-82fa-033b6bbe3e8d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average Benzene' =
+			
+			AVERAGE(FactAirQuality[Benzene])
+		lineageTag: 58001349-91b4-443a-9697-05af8c877cac
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average Toluene' =
+			
+			AVERAGE(FactAirQuality[Toluene])
+		lineageTag: 493c6931-e1f8-46b3-8913-79e40525c382
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average Xylene' =
+			
+			AVERAGE(FactAirQuality[Xylene])
+		lineageTag: 79b8ddfb-aa1b-41e1-92a8-64430b154925
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'City PM2.5 Rank' =
+			
+			RANKX(
+			    ALL(DimCity[City]),
+			    [Average PM2.5],
+			    ,
+			    DESC,
+			    DENSE
+			)
+		formatString: 0
+		lineageTag: 899cbac0-e293-43cc-bbe2-2bb42b9380ef
+
+	measure 'City PM10 Rank' =
+			
+			RANKX(
+			    ALL(DimCity[City]),
+			    [Average PM10],
+			    ,
+			    DESC,
+			    DENSE
+			)
+		formatString: 0
+		lineageTag: 86bca459-0459-41a0-a798-2d70797d700e
+
+	measure 'City NO2 Rank' =
+			
+			RANKX(
+			    ALL(DimCity[City]),
+			    [Average NO2],
+			    ,
+			    DESC,
+			    DENSE
+			)
+		formatString: 0
+		lineageTag: e8ca26f0-5f4c-4f64-9c34-b5f437c5ac51
+
+	measure 'City CO Rank' =
+			
+			RANKX(
+			    ALL(DimCity[City]),
+			    [Average CO],
+			    ,
+			    DESC,
+			    DENSE
+			)
+		formatString: 0
+		lineageTag: 9f0c69ad-6a0b-40a2-a8af-b8761d9a6379
+
+	measure 'Missing AQI Records' =
+			
+			COUNTROWS(FILTER(FactAirQuality, ISBLANK(FactAirQuality[AQI])))
+		formatString: 0
+		lineageTag: 257f15cd-7c67-4176-ae44-67b4fcf1df29
+
+	measure 'Missing PM2.5 Records' =
+			
+			COUNTROWS(FILTER(FactAirQuality, ISBLANK(FactAirQuality[PM2.5])))
+		formatString: 0
+		lineageTag: e5edbe2c-6e2e-4afb-b44c-77b1629ba41e
+
+	measure 'Missing PM10 Records' =
+			
+			COUNTROWS(FILTER(FactAirQuality, ISBLANK(FactAirQuality[PM10])))
+		formatString: 0
+		lineageTag: 167a4751-60b2-4e3f-b63b-63817bb04ce4
+
+	measure 'Missing Xylene Records' =
+			
+			COUNTROWS(FILTER(FactAirQuality, ISBLANK(FactAirQuality[Xylene])))
+		formatString: 0
+		lineageTag: 52d65a79-6a43-4b43-b712-dd224d97c3d9
+
+	measure 'Missing Value Count' =
+			
+			VAR SelectedColumn = SELECTEDVALUE(DataQualityMetrics[Column Name])
+			RETURN
+			    SWITCH(
+			        SelectedColumn,
+			        "PM2.5", COUNTROWS(FILTER(FactAirQuality, ISBLANK(FactAirQuality[PM2.5]))),
+			        "PM10", COUNTROWS(FILTER(FactAirQuality, ISBLANK(FactAirQuality[PM10]))),
+			        "NO", COUNTROWS(FILTER(FactAirQuality, ISBLANK(FactAirQuality[NO]))),
+			        "NO2", COUNTROWS(FILTER(FactAirQuality, ISBLANK(FactAirQuality[NO2]))),
+			        "NOx", COUNTROWS(FILTER(FactAirQuality, ISBLANK(FactAirQuality[NOx]))),
+			        "NH3", COUNTROWS(FILTER(FactAirQuality, ISBLANK(FactAirQuality[NH3]))),
+			        "CO", COUNTROWS(FILTER(FactAirQuality, ISBLANK(FactAirQuality[CO]))),
+			        "SO2", COUNTROWS(FILTER(FactAirQuality, ISBLANK(FactAirQuality[SO2]))),
+			        "O3", COUNTROWS(FILTER(FactAirQuality, ISBLANK(FactAirQuality[O3]))),
+			        "Benzene", COUNTROWS(FILTER(FactAirQuality, ISBLANK(FactAirQuality[Benzene]))),
+			        "Toluene", COUNTROWS(FILTER(FactAirQuality, ISBLANK(FactAirQuality[Toluene]))),
+			        "Xylene", COUNTROWS(FILTER(FactAirQuality, ISBLANK(FactAirQuality[Xylene]))),
+			        "AQI", COUNTROWS(FILTER(FactAirQuality, ISBLANK(FactAirQuality[AQI]))),
+			        BLANK()
+			    )
+		formatString: 0
+		lineageTag: 004fc1e7-ecdb-42f5-840b-144f5ecafc3b
+
+	measure 'Available Value Count' =
+			
+			VAR SelectedColumn = SELECTEDVALUE(DataQualityMetrics[Column Name])
+			RETURN
+			    SWITCH(
+			        SelectedColumn,
+			        "PM2.5", COUNT(FactAirQuality[PM2.5]),
+			        "PM10", COUNT(FactAirQuality[PM10]),
+			        "NO", COUNT(FactAirQuality[NO]),
+			        "NO2", COUNT(FactAirQuality[NO2]),
+			        "NOx", COUNT(FactAirQuality[NOx]),
+			        "NH3", COUNT(FactAirQuality[NH3]),
+			        "CO", COUNT(FactAirQuality[CO]),
+			        "SO2", COUNT(FactAirQuality[SO2]),
+			        "O3", COUNT(FactAirQuality[O3]),
+			        "Benzene", COUNT(FactAirQuality[Benzene]),
+			        "Toluene", COUNT(FactAirQuality[Toluene]),
+			        "Xylene", COUNT(FactAirQuality[Xylene]),
+			        "AQI", COUNT(FactAirQuality[AQI]),
+			        BLANK()
+			    )
+		formatString: 0
+		lineageTag: 795f3e50-1220-4e01-a59a-bafeac0d801b
+
+	measure 'Missing Value Percentage' =
+			
+			DIVIDE([Missing Value Count], COUNTROWS(FactAirQuality), 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 5ad5e5eb-880a-4f5d-95ac-7bb30e31ea9f
+
+	measure 'PM2.5 Potential Outlier Count' =
+			
+			VAR NonBlankRows =
+			    FILTER(FactAirQuality, NOT ISBLANK(FactAirQuality[PM2.5]))
+			VAR Q1 =
+			    PERCENTILEX.INC(NonBlankRows, FactAirQuality[PM2.5], 0.25)
+			VAR Q3 =
+			    PERCENTILEX.INC(NonBlankRows, FactAirQuality[PM2.5], 0.75)
+			VAR IQRValue = Q3 - Q1
+			VAR LowerBound = Q1 - (1.5 * IQRValue)
+			VAR UpperBound = Q3 + (1.5 * IQRValue)
+			RETURN
+			    COUNTROWS(
+			        FILTER(
+			            NonBlankRows,
+			            FactAirQuality[PM2.5] < LowerBound || FactAirQuality[PM2.5] > UpperBound
+			        )
+			    )
+		formatString: 0
+		lineageTag: e6e70bb7-697a-46d9-8086-f750b9a43cd4
+
+	measure 'PM10 Potential Outlier Count' =
+			
+			VAR NonBlankRows =
+			    FILTER(FactAirQuality, NOT ISBLANK(FactAirQuality[PM10]))
+			VAR Q1 =
+			    PERCENTILEX.INC(NonBlankRows, FactAirQuality[PM10], 0.25)
+			VAR Q3 =
+			    PERCENTILEX.INC(NonBlankRows, FactAirQuality[PM10], 0.75)
+			VAR IQRValue = Q3 - Q1
+			VAR LowerBound = Q1 - (1.5 * IQRValue)
+			VAR UpperBound = Q3 + (1.5 * IQRValue)
+			RETURN
+			    COUNTROWS(
+			        FILTER(
+			            NonBlankRows,
+			            FactAirQuality[PM10] < LowerBound || FactAirQuality[PM10] > UpperBound
+			        )
+			    )
+		formatString: 0
+		lineageTag: 1ce2b917-65a2-417e-8573-e67fbab49659
+
+	measure 'NO2 Potential Outlier Count' =
+			
+			VAR NonBlankRows =
+			    FILTER(FactAirQuality, NOT ISBLANK(FactAirQuality[NO2]))
+			VAR Q1 =
+			    PERCENTILEX.INC(NonBlankRows, FactAirQuality[NO2], 0.25)
+			VAR Q3 =
+			    PERCENTILEX.INC(NonBlankRows, FactAirQuality[NO2], 0.75)
+			VAR IQRValue = Q3 - Q1
+			VAR LowerBound = Q1 - (1.5 * IQRValue)
+			VAR UpperBound = Q3 + (1.5 * IQRValue)
+			RETURN
+			    COUNTROWS(
+			        FILTER(
+			            NonBlankRows,
+			            FactAirQuality[NO2] < LowerBound || FactAirQuality[NO2] > UpperBound
+			        )
+			    )
+		formatString: 0
+		lineageTag: 4a4ad133-5f20-4181-92a5-bfc1f6fb7e5a
+
+	measure 'CO Potential Outlier Count' =
+			
+			VAR NonBlankRows =
+			    FILTER(FactAirQuality, NOT ISBLANK(FactAirQuality[CO]))
+			VAR Q1 =
+			    PERCENTILEX.INC(NonBlankRows, FactAirQuality[CO], 0.25)
+			VAR Q3 =
+			    PERCENTILEX.INC(NonBlankRows, FactAirQuality[CO], 0.75)
+			VAR IQRValue = Q3 - Q1
+			VAR LowerBound = Q1 - (1.5 * IQRValue)
+			VAR UpperBound = Q3 + (1.5 * IQRValue)
+			RETURN
+			    COUNTROWS(
+			        FILTER(
+			            NonBlankRows,
+			            FactAirQuality[CO] < LowerBound || FactAirQuality[CO] > UpperBound
+			        )
+			    )
+		formatString: 0
+		lineageTag: d54f5ccd-7ff1-47f2-b813-a0005275500f
+
+	measure 'AQI Potential Outlier Count' =
+			
+			VAR NonBlankRows =
+			    FILTER(FactAirQuality, NOT ISBLANK(FactAirQuality[AQI]))
+			VAR Q1 =
+			    PERCENTILEX.INC(NonBlankRows, FactAirQuality[AQI], 0.25)
+			VAR Q3 =
+			    PERCENTILEX.INC(NonBlankRows, FactAirQuality[AQI], 0.75)
+			VAR IQRValue = Q3 - Q1
+			VAR LowerBound = Q1 - (1.5 * IQRValue)
+			VAR UpperBound = Q3 + (1.5 * IQRValue)
+			RETURN
+			    COUNTROWS(
+			        FILTER(
+			            NonBlankRows,
+			            FactAirQuality[AQI] < LowerBound || FactAirQuality[AQI] > UpperBound
+			        )
+			    )
+		formatString: 0
+		lineageTag: 4439fe24-dddf-4246-84f8-02c406e15f15
+
+	measure 'Potential Outlier Count' =
+			
+			VAR SelectedPollutant = SELECTEDVALUE(OutlierMetrics[Pollutant])
+			RETURN
+			    SWITCH(
+			        SelectedPollutant,
+			        "PM2.5", [PM2.5 Potential Outlier Count],
+			        "PM10", [PM10 Potential Outlier Count],
+			        "NO2", [NO2 Potential Outlier Count],
+			        "CO", [CO Potential Outlier Count],
+			        "AQI", [AQI Potential Outlier Count],
+			        BLANK()
+			    )
+		formatString: 0
+		lineageTag: f5d65a4c-aee8-42fc-b269-30c8ffa3d7c9
+
+	measure 'Potential Outlier Percentage' =
+			
+			VAR SelectedPollutant = SELECTEDVALUE(OutlierMetrics[Pollutant])
+			VAR AvailableCount =
+			    SWITCH(
+			        SelectedPollutant,
+			        "PM2.5", COUNT(FactAirQuality[PM2.5]),
+			        "PM10", COUNT(FactAirQuality[PM10]),
+			        "NO2", COUNT(FactAirQuality[NO2]),
+			        "CO", COUNT(FactAirQuality[CO]),
+			        "AQI", COUNT(FactAirQuality[AQI]),
+			        BLANK()
+			    )
+			RETURN
+			    DIVIDE([Potential Outlier Count], AvailableCount, 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: c7e1f500-e6ad-4aed-aff0-1841a9d5bffb
+
+	column City
+		dataType: string
+		lineageTag: 80409683-8b99-4bc5-98c8-867c0c8241fe
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a123175d-71f5-4fec-bb87-ef7f4c3f23fc
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'PM2.5'
+		dataType: double
+		lineageTag: f8a2766e-42a5-4743-a9f8-6d835841dd05
+		summarizeBy: sum
+		sourceColumn: PM2.5
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PM10
+		dataType: double
+		lineageTag: d2110be3-2a71-44c6-9be5-b2b27604ddcc
+		summarizeBy: sum
+		sourceColumn: PM10
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column NO
+		dataType: double
+		lineageTag: c9268402-3204-4cc3-af63-2b5c4e511e47
+		summarizeBy: sum
+		sourceColumn: NO
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column NO2
+		dataType: double
+		lineageTag: d0771fc1-57d1-459f-b149-a2710975038f
+		summarizeBy: sum
+		sourceColumn: NO2
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column NOx
+		dataType: double
+		lineageTag: f2831313-9830-4f94-9aef-d57423dfe558
+		summarizeBy: sum
+		sourceColumn: NOx
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column NH3
+		dataType: double
+		lineageTag: c52d140e-9b61-4632-a347-bffd4fd59cb9
+		summarizeBy: sum
+		sourceColumn: NH3
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CO
+		dataType: double
+		lineageTag: aa315f90-ba38-4592-8672-4ea8adafaf39
+		summarizeBy: sum
+		sourceColumn: CO
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SO2
+		dataType: double
+		lineageTag: c97fa1a7-eea1-4dcf-b15f-2d7f27860ded
+		summarizeBy: sum
+		sourceColumn: SO2
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column O3
+		dataType: double
+		lineageTag: 929c0228-b7d9-427d-ab59-6dbb6c0b5829
+		summarizeBy: sum
+		sourceColumn: O3
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Benzene
+		dataType: double
+		lineageTag: f6a081dd-76a1-4d04-a7eb-4b9e35b2bef7
+		summarizeBy: sum
+		sourceColumn: Benzene
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Toluene
+		dataType: double
+		lineageTag: 62b2b7cc-2866-4a1b-a944-fe76c13a15b9
+		summarizeBy: sum
+		sourceColumn: Toluene
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Xylene
+		dataType: double
+		lineageTag: 036bee6b-ef38-4a90-9028-24b353e08178
+		summarizeBy: sum
+		sourceColumn: Xylene
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column AQI
+		dataType: double
+		lineageTag: e20a38ea-ae5b-482b-9a76-77517f1f875c
+		summarizeBy: sum
+		sourceColumn: AQI
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column AQI_Bucket
+		dataType: string
+		lineageTag: 49753efb-317c-4510-b18f-c3a79a2543ec
+		summarizeBy: none
+		sourceColumn: AQI_Bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactAirQuality = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\Elavarasan\Desktop\India-Air-Quality-Analysis\data\raw\city_day.csv"),[Delimiter=",", Columns=16, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}, {"Column2", type text}, {"Column3", type text}, {"Column4", type text}, {"Column5", type text}, {"Column6", type text}, {"Column7", type text}, {"Column8", type text}, {"Column9", type text}, {"Column10", type text}, {"Column11", type text}, {"Column12", type text}, {"Column13", type text}, {"Column14", type text}, {"Column15", type text}, {"Column16", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Column1", "City"}, {"Column2", "Date"}, {"Column3", "PM2.5"}, {"Column4", "PM10"}, {"Column5", "NO"}, {"Column6", "NO2"}, {"Column7", "NOx"}, {"Column8", "NH3"}, {"Column9", "CO"}, {"Column10", "SO2"}, {"Column11", "O3"}, {"Column12", "Benzene"}, {"Column13", "Toluene"}, {"Column14", "Xylene"}, {"Column15", "AQI"}, {"Column16", "AQI_Bucket"}}),
+				    #"Removed Top Rows" = Table.Skip(#"Renamed Columns",1),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Removed Top Rows",{{"Date", type date}, {"PM2.5", type number}, {"PM10", type number}, {"NO", type number}, {"NO2", type number}, {"NH3", type number}, {"NOx", type number}, {"CO", type number}, {"AQI", type number}, {"Xylene", type number}, {"Toluene", type number}, {"Benzene", type number}, {"O3", type number}, {"SO2", type number}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

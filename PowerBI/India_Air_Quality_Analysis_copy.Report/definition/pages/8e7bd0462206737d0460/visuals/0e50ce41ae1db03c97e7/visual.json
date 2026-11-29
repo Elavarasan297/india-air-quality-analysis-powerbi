@@ -1,0 +1,94 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "0e50ce41ae1db03c97e7",
+  "position": {
+    "x": 673.33333333333337,
+    "y": 540,
+    "z": 7000,
+    "height": 133.33333333333334,
+    "width": 640,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimDate"
+                    }
+                  },
+                  "Property": "Year"
+                }
+              },
+              "queryRef": "DimDate.Year",
+              "nativeQueryRef": "Year"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactAirQuality"
+                    }
+                  },
+                  "Property": "Average AQI"
+                }
+              },
+              "queryRef": "FactAirQuality.Average AQI",
+              "nativeQueryRef": "Average AQI"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactAirQuality"
+                    }
+                  },
+                  "Property": "Previous Year Average AQI"
+                }
+              },
+              "queryRef": "FactAirQuality.Previous Year Average AQI",
+              "nativeQueryRef": "Previous Year Average AQI"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactAirQuality"
+                    }
+                  },
+                  "Property": "AQI YoY Change"
+                }
+              },
+              "queryRef": "FactAirQuality.AQI YoY Change",
+              "nativeQueryRef": "AQI YoY Change"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactAirQuality"
+                    }
+                  },
+                  "Property": "AQI YoY Change %"
+                }
+              },
+              "queryRef": "FactAirQuality.AQI YoY Change %",
+              "nativeQueryRef": "AQI YoY Change %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,35 @@
+table DataQualityMetrics
+	lineageTag: 85079475-eb1e-4da8-8685-d53e5b6798a2
+
+	column 'Column Name'
+		dataType: string
+		lineageTag: 93f28a1e-9bdc-4514-ad1c-2e30ea77e9f6
+		summarizeBy: none
+		sourceColumn: [Column Name]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DataQualityMetrics = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "Column Name", STRING,
+				    {
+				        {"PM2.5"},
+				        {"PM10"},
+				        {"NO"},
+				        {"NO2"},
+				        {"NOx"},
+				        {"NH3"},
+				        {"CO"},
+				        {"SO2"},
+				        {"O3"},
+				        {"Benzene"},
+				        {"Toluene"},
+				        {"Xylene"},
+				        {"AQI"}
+				    }
+				)
+
+	annotation PBI_Id = 6517c9a47434485aa6622f10e30c5605
+

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "74cc9d9731e928e0bdeb",
+  "displayName": "02 - City Analysis",
+  "displayOption": "FitToPage",
+  "height": 1440,
+  "width": 2560
+}

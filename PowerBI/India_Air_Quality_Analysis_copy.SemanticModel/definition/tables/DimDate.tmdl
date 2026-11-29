@@ -1,0 +1,93 @@
+table DimDate
+	lineageTag: 4fc4cf5b-168c-474f-85c5-92af8acf9f09
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: General Date
+		lineageTag: e5088c96-ce26-4483-8280-e5bada9a8dbd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: bbebcc18-8c3c-4e44-aa70-1fbefa2a7d9d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		formatString: 0
+		lineageTag: 7dbb28b5-a18c-4a43-9232-2e0ce576efbb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Name'
+		lineageTag: 8f291839-c969-4d31-af8d-af369c2aa97b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Name]
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		lineageTag: abda1987-f930-41be-a2fc-f95dfbec9111
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year-Month
+		lineageTag: 9614871d-a533-405c-807a-9dbcb6eb455d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year-Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Start' =
+			
+			DATE(
+			    YEAR(DimDate[Date]),
+			    MONTH(DimDate[Date]),
+			    1
+			)
+		formatString: General Date
+		lineageTag: f6da4b13-2f59-4dd9-82bf-ff024979d920
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimDate = calculated
+		mode: import
+		source =
+				
+				ADDCOLUMNS(
+				    CALENDAR(
+				        MIN(FactAirQuality[Date]),
+				        MAX(FactAirQuality[Date])
+				    ),
+				
+				    "Year", YEAR([Date]),
+				
+				    "Month Number", MONTH([Date]),
+				
+				    "Month Name", FORMAT([Date], "MMMM"),
+				
+				    "Quarter", "Q" & FORMAT([Date], "Q"),
+				
+				    "Year-Month", FORMAT([Date], "YYYY-MM")
+				)
+
+	annotation PBI_Id = fd0aa5ef24e943a6b6375615516433c7
+

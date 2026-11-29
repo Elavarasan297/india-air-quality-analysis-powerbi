@@ -1,0 +1,21 @@
+table DimCity
+	lineageTag: b3ffacb2-9097-4466-8250-17cef204c574
+
+	column City
+		lineageTag: b42aa0e6-357e-4e6a-a38d-7ea636505587
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: FactAirQuality[City]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimCity = calculated
+		mode: import
+		source =
+				
+				DISTINCT(
+				    FactAirQuality[City]
+				)
+
+	annotation PBI_Id = da93e00b4f0d4726a65ed2c48ca10f4c
+

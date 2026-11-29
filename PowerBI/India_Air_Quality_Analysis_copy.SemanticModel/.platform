@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "India_Air_Quality_Analysis_copy"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b312a6fe-9b76-460b-81a2-3e9534add52c"
+  }
+}

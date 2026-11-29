@@ -1,0 +1,8 @@
+relationship 7a0ddc5c-9851-5dca-e3c8-a4d4230810cd
+	fromColumn: FactAirQuality.Date
+	toColumn: DimDate.Date
+
+relationship 1dd4939e-b2ca-5379-c7cb-59cd06ee7914
+	fromColumn: FactAirQuality.City
+	toColumn: DimCity.City
+

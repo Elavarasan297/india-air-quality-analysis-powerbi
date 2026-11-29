@@ -1,0 +1,24 @@
+table OutlierMetrics
+	lineageTag: 0cc1a44b-9075-43b9-82df-733d3ab533c2
+
+	column Pollutant
+		lineageTag: a5c26d08-b1fd-4d23-9bf7-20e48f207df8
+		isNameInferred
+		sourceColumn: [Pollutant]
+
+	partition OutlierMetrics = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "Pollutant", STRING,
+				    {
+				        {"PM2.5"},
+				        {"PM10"},
+				        {"NO2"},
+				        {"CO"},
+				        {"AQI"}
+				    }
+				)
+
+	annotation PBI_Id = 080d51f891874387a4180528c8738d4c
+
